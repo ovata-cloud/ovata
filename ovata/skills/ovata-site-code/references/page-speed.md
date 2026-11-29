@@ -40,6 +40,19 @@ const sized = (src: string, width: number) =>
 - 一個畫面要用好幾頁的頁面內容（例如共用 layout 要每個分類頁的文案）時，用 `pages.getMany(keys)` 一次讀，不要每頁各呼叫一次 `pages.get`：伺服器同時能開的連線有限，十幾個請求會排隊。舊後端或舊 proxy 回 404 時才改回一頁一頁讀。
 - 會一直用到的資料可以在伺服器短暫快取，但快取的仍然只是這頁要的資料。
 
+## 靜態檔：檔名帶雜湊的可以長期快取
+
+`vinext-ssr-v1` 網站 `dist/client` 裡的靜態檔，預設每次造訪都向伺服器確認有沒有更新（`Cache-Control: public, max-age=0, must-revalidate`）。打包工具輸出的 JS、CSS 檔名帶內容雜湊（例如 `/assets/index-CX5coz4Q.js`），內容一變檔名就換，可以讓瀏覽器留一年：在伺服器進入點（建置成 `dist/server/index.js` 的那個檔）匯出 `immutableFiles`，一個比對檔案路徑的 RegExp。
+
+```ts
+// Vite：打包輸出直接放在 /assets/，檔名是「名稱-8 碼雜湊.副檔名」
+export const immutableFiles = /^\/assets\/[\w.-]+-[\w-]{8}\.[a-z0-9]+$/;
+```
+
+- 比對到的檔案回 `Cache-Control: public, max-age=31536000, immutable`；其他檔案照舊每次確認。沒匯出就全部照舊。
+- 只比對「內容變了檔名就會換」的檔案。自己取名的檔案（`public/` 裡的圖片，或 `hero-homepage.webp` 這種名字）被比對到的話，之後換圖，來過的訪客一年內都看不到新的。這類檔案放進子資料夾（例如 `public/assets/photos/`），並確認規則比對不到。
+- `worker-v1` 網站由自己的程式回應每個檔案，快取標頭寫在自己的程式裡。
+
 ## 字型與外部程式
 
 - 中文字型檔很大：最多用兩個字族、只載會用到的字重。用 Google Fonts 時帶 `display=swap`；不要把整套中文字型檔放進 repo。
