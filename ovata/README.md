@@ -6,7 +6,7 @@ Ovata is a website and online-shop platform in Taiwan that you run by talking to
 - Website: https://ovata.tw · Setup guide: https://ovata.tw/blog/connect-ovata-mcp
 - Privacy: https://ovata.tw/privacy · Terms: https://ovata.tw/terms · Support: hello@ovata.tw
 
-The plugin holds the MCP connection and four skills: the overall workflow, site code, the Web API and its SDK, and site content. Payment keys, refunds and permanent deletion stay in Ovata Console. The rest of this page is in Traditional Chinese, the language Ovata's shop owners use.
+The plugin holds the MCP connection and four skills: the overall workflow, site code, the Web API and its SDK, and site content. Payment keys, refunds and permanent deletion stay in Ovata Console. The plugin is MIT licensed (see [LICENSE](LICENSE)). The rest of this page is in Traditional Chinese, the language Ovata's shop owners use.
 
 讓 AI 開發工具幫 Ovata 網站的擁有者修改網站：管理商品、文章與頁面內容，修改網站程式，先放上測試站給擁有者看，確認後再發布正式站。不需要會 Git，也不需要 GitHub 帳號。
 

@@ -1,6 +1,6 @@
 # Ovata AI 工具
 
-Ovata is a website and online-shop platform in Taiwan. This repository is its plugin marketplace for Codex and Claude: it installs the Ovata MCP connection and four skills, so your AI tool can manage your Ovata site's content and code, show changes on a test site and publish them after you approve. See [`ovata/README.md`](ovata/README.md); the instructions below are in Traditional Chinese.
+Ovata is a website and online-shop platform in Taiwan. This repository is its plugin marketplace for Codex and Claude: it installs the Ovata MCP connection and four skills, so your AI tool can manage your Ovata site's content and code, show changes on a test site and publish them after you approve. See [`ovata/README.md`](ovata/README.md); MIT licensed (see [LICENSE](LICENSE)). The instructions below are in Traditional Chinese.
 
 讓 AI 開發工具（Codex、Claude）幫你修改 Ovata 網站：管理商品、文章與頁面內容，修改網站程式，先放上測試站給你看，你確認後再上線。
 
