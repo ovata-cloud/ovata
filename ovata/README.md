@@ -1,5 +1,13 @@
 # Ovata
 
+Ovata is a website and online-shop platform in Taiwan that you run by talking to your AI tool. This plugin connects Codex and Claude to the Ovata MCP server, so your AI can manage products, posts, pages and orders, change your site's code, show the change on a test site and publish it only after you approve.
+
+- MCP server: `https://platform-api.ovata.tw/mcp` (Streamable HTTP, sign-in with OAuth)
+- Website: https://ovata.tw · Setup guide: https://ovata.tw/blog/connect-ovata-mcp
+- Privacy: https://ovata.tw/privacy · Terms: https://ovata.tw/terms · Support: hello@ovata.tw
+
+The plugin holds the MCP connection and four skills: the overall workflow, site code, the Web API and its SDK, and site content. Payment keys, refunds and permanent deletion stay in Ovata Console. The rest of this page is in Traditional Chinese, the language Ovata's shop owners use.
+
 讓 AI 開發工具幫 Ovata 網站的擁有者修改網站：管理商品、文章與頁面內容，修改網站程式，先放上測試站給擁有者看，確認後再發布正式站。不需要會 Git，也不需要 GitHub 帳號。
 
 這個 plugin 包含：

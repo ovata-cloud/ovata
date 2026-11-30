@@ -103,7 +103,7 @@ description: 幫沒有設計想法的使用者整理建站目標、頁面與風�
 
 ## 部署後要不要送頁面登錄
 
-網站用 `pages.sync` 登錄可以在 Console「頁面內容」換的字和圖。模板網站會自己處理；repo 的說明寫著部署後要送頁面登錄的網站，部署到哪個環境，就對那個環境用 `site_backend` 送 `POST /api/v1/pages/admin/registry`，否則 Console 的欄位不會跟上新程式。
+網站用 `pages.sync` 登錄可以在 Console「頁面內容」換的字和圖。模板網站會自己處理；repo 的說明寫著部署後要送頁面登錄的網站，部署到哪個環境，就對那個環境用 `site_backend_write` 送 `POST /api/v1/pages/admin/registry`，否則 Console 的欄位不會跟上新程式。
 
 ## Console 草稿預覽
 

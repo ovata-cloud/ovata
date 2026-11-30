@@ -4,7 +4,7 @@ Console「頁面內容」用 iframe 打開網站，網址帶一小時有效的 `
 
 ## 取得與讀取草稿
 
-- 網站擁有者先讀 `get_backend_api_docs(site_id, environment, resource="pages")`，再用 `site_backend(site_id, environment, method="POST", path="/api/v1/pages/admin/preview", input={})` 取得 `token` 與 `expiresAt`。token 不要寫進 repo 或公開的回報。
+- 網站擁有者先讀 `get_backend_api_docs(site_id, environment, resource="pages")`，再用 `site_backend_write(site_id, environment, method="POST", path="/api/v1/pages/admin/preview", input={})` 取得 `token` 與 `expiresAt`。token 不要寫進 repo 或公開的回報。
 - 打開網站實際網址加上 `?lx-preview=<token>`。伺服器產生頁面時用 `previewOptions(request.url)`，瀏覽器用 `previewOptions()`，把結果傳給 `pages.get(pageKey, options)`。帶 token 的回應是草稿，不要快取。
 - 只有後端回傳 `page.preview === true` 才代表讀到有效草稿；網址參數本身不代表什麼。
 - 用 `page.content`、`page.shared`、`page.images`、`page.siteImages` 畫頁面。頁面欄位寫成 `區塊.欄位`，全站共用欄位寫成 `*:區塊.欄位`，標在元素的 `data-lx-field` 上，瀏覽器呼叫 `enablePreview()`。

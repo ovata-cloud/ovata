@@ -41,14 +41,14 @@ description: 幫使用者在 Codex 或 Claude Code 對話整理建站需求，�
 
 ## 先分清楚：改內容，還是改程式
 
-| 想改的                           | 怎麼改                                              | 要部署嗎            |
-| -------------------------------- | --------------------------------------------------- | ------------------- |
-| 商品、價格、庫存、分類、優惠     | Console，或 `site_backend`（見 ovata-site-content） | 不用                |
-| 文章、留言、投稿                 | Console，或文章、留言工具與 `site_backend`          | 不用                |
-| 頁面上可換的字、圖、SEO          | Console「頁面內容」，或 `site_backend` 的 pages     | 不用，存草稿後發布  |
-| 金流、物流、結帳設定             | 金鑰請她在 Console 填；其餘可用 `site_backend`      | 不用                |
-| 版面、樣式、新頁面、新功能、修錯 | 改網站程式（見 ovata-site-code）                    | 要：測試站 → 正式站 |
-| 做不到或沒把握                   | `request_change` 請 Ovata 修改                      | Ovata 處理          |
+| 想改的                           | 怎麼改                                                                         | 要部署嗎            |
+| -------------------------------- | ------------------------------------------------------------------------------ | ------------------- |
+| 商品、價格、庫存、分類、優惠     | Console，或 `site_backend_read`／`site_backend_write`（見 ovata-site-content） | 不用                |
+| 文章、留言、投稿                 | Console，或文章、留言工具與 `site_backend_read`／`site_backend_write`          | 不用                |
+| 頁面上可換的字、圖、SEO          | Console「頁面內容」，或 `site_backend_write` 的 pages                          | 不用，存草稿後發布  |
+| 金流、物流、結帳設定             | 金鑰請她在 Console 填；其餘可用 `site_backend_write`                           | 不用                |
+| 版面、樣式、新頁面、新功能、修錯 | 改網站程式（見 ovata-site-code）                                               | 要：測試站 → 正式站 |
+| 做不到或沒把握                   | `request_change` 請 Ovata 修改                                                 | Ovata 處理          |
 
 ## 改程式：一定照這個順序
 
@@ -91,7 +91,7 @@ MCP 只會發布上過測試站的版本（或以前上線過的版本，用來�
 3. 收到 complete=true 與 file_id 後，才用 `reply_request` 的 file_ids 附到同一張需求留言。只上傳不會送出留言。
 4. 用 `get_request` 的 files／timeline.files 確認 bfile_ 識別碼，再用 `get_request_file` 依 offset 分段讀回、串接並核對 SHA-256。不要把 base64 或顧客資料印在對話裡。
 
-如果是店主要 agent 直接匯入自己網站的顧客資料，已有 `site_backend` 的 `customerImports` 流程；先讀 ovata-site-content 與該資源文件，在本機解析後上傳來源列、預覽衝突，等店主確認再 commit。附件上傳與顧客匯入是不同操作，不能以附檔當作執行匯入的同意。
+如果是店主要 agent 直接匯入自己網站的顧客資料，已有 `site_backend_write` 的 `customerImports` 流程；先讀 ovata-site-content 與該資源文件，在本機解析後上傳來源列、預覽衝突，等店主確認再 commit。附件上傳與顧客匯入是不同操作，不能以附檔當作執行匯入的同意。
 
 ## 不要做
 
