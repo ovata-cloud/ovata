@@ -92,6 +92,7 @@ description: 幫沒有設計想法的使用者整理建站目標、頁面與風�
 
 - 網站擁有者看過測試站、明確同意後：`deploy_release(project_id, tag, request_id)`。候選版會先標成正式版（`v1.2.0-rc.1` → `v1.2.0`）。
 - MCP 只發布上過測試站的版本，或以前上線過的版本（退回用）；沒上過會回 `NOT_ON_TEST_SITE`，先 `deploy_test_tag`。
+- 第一次上線前，正式站還是空白會回 `PRODUCTION_BLANK`：先照測試站把內容放上 `production`（見 ovata-workflow），再發布一次。
 - 發布在背景進行，用 `get_site(site_id)` 看 `production_site.latest_release`。結果裡的 `rollback_tag` 是發布前的正式版。
 
 ## 建置格式與限制
