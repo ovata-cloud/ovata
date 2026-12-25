@@ -13,7 +13,7 @@ description: 幫使用者在 Codex 或 Claude Code 對話整理建站需求，�
 
 ## 先拿網站資訊
 
-呼叫 `get_started`：已有需求帶 `number`，已有網站帶 `site_id`；尚未建立任何需求時可不帶參數，先讀流程與 `skill_routes`。不知道編號就用 `list_requests` 或 `list_sites`。已有網站時會回傳測試站與正式站網址、目前版本與 `project_id`。
+呼叫 `get_started`：已有需求帶 `number`，已有網站帶 `site_id`；尚未建立任何需求時可不帶參數，先讀流程與 `skill_routes`。不知道編號就用 `list_requests` 或 `list_sites`。已有網站時會回傳測試站與正式站網址、目前版本與 `project_id`，以及 `one_backend`：內容放在哪裡看它（見「內容放在哪裡」）。
 
 ## 前端與後端的分工
 
@@ -31,7 +31,7 @@ description: 幫使用者在 Codex 或 Claude Code 對話整理建站需求，�
 
 從樣板或空白開始時，建好網站再問品牌、商品、風格與想要的頁面（[需求與設計](../ovata-site-code/references/requirements-and-design.md)），問清楚才動手。
 
-可在 Agent 對話進行，已有資料直接沿用，不強迫回 Console 填表。上線時的網址（電商、形象網站選網域，或先用 名稱.ovata.tw、之後再接網域；點餐用 店名.ovata.tw）與付款，由擁有者在 Console 打開網站、在總覽按「上線」處理。上線後要接網域，用 site_domain 查網域並取得 Console 付款連結給擁有者（MCP 不付款），付款後平台自動買、轉移或等 nameserver，好了就設成網站的主要網址。
+可在 Agent 對話進行，已有資料直接沿用，不強迫回 Console 填表。上線時的網址（電商、形象網站選網域，或先用 名稱.ovata.tw、之後再接網域；點餐用 店名.ovata.tw）與付款，由擁有者在 Console 打開網站、在總覽按「上線」處理；`one_backend=true` 的網站按了就會用預覽上的版本公開，你不用再發布。上線後要接網域，用 site_domain 查網域並取得 Console 付款連結給擁有者（MCP 不付款），付款後平台自動買、轉移或等 nameserver，好了就設成網站的主要網址。
 
 每個網站每月 NT$199，不分類型、按月付款、免抽成，從正式站上線開始收，測試站免費。網站沒有公司信箱；網站有自己的網域、DNS 由 Ovata 代管時，訂單通知、會員驗證信與電子報都用那個網域寄；沒有自己網域的網站，通知信從 no-reply@ovata.tw 寄出，電子報要接上網域才能寄。網域選用：Ovata 代購或轉移的網域價格依網域而定，查網域時會顯示第一年和之後每年的價格；留在原網域商的每年 NT$1,999。委託先付樣稿 NT$2,000，滿意再付製作費尾款（電商、點餐 NT$20,000 起，形象官網 NT$50,000 起）；委託的網站做好時，擁有者在 Console 的需求頁按「上線」付月費就上線。
 
@@ -55,25 +55,40 @@ description: 幫使用者在 Codex 或 Claude Code 對話整理建站需求，�
 新增頁面、重做首頁或改導覽時，先讀 ovata-site-code 的「規劃頁面與導覽」，按訪客任務分頁。完整選購、購買說明、品牌故事各有獨立頁面；首頁聚焦品牌選擇理由、熱賣／精選商品與清楚入口，不把所有內容堆在首頁。 撰寫品牌與購買內容前，按 ovata-site-code 的「品牌調查與缺資料處理」查官方資料；不足就整理索資信或明確待補欄位。
 
 1. 改程式並存成一個版本：有 Git 就 commit、push；沒有 Git 就用 `write_files`（見 ovata-site-code）。
-2. 建置並放上測試站：`prepare_version` → `prepare_candidate` → `deploy_test_tag`。開發途中想先看效果，可以用 `build_preview` 直接更新測試站。
-3. 請她檢查測試站：把 `get_site` 的 `test_site.url` 給她，說明這次改了什麼、要點哪裡看，請她在電腦和手機上都看一次。測試站用測試金流，不會真的扣款。
+2. 建置並放上測試站：`prepare_version` → `prepare_candidate` → `deploy_test_tag`。`prepare_candidate` 的 `summary` 寫這版改了什麼：一行一件事，用她看得懂的話，不寫檔名和技術名詞；它會出現在 Console 的新版和版本紀錄。開發途中想先看效果，可以用 `build_preview` 直接更新測試站。
+3. 請她檢查測試站：把 `get_site` 的 `test_site.url` 給她，說明這次改了什麼、要點哪裡看，請她在電腦和手機上都看一次。測試站用測試金流，不會真的扣款，有賣東西就請她試買一次。
 4. 等她明確說「可以上線」。沒有說就不要發布；她想再改，就回到第 1 步。
-5. 發布正式站：`deploy_release`，用剛才放上測試站的同一個 tag。發布在背景進行，用 `get_site` 看 `production_site.latest_release`，直到 `succeeded`。
+5. 第一次上線請她在 Console 的網站總覽按「上線」選網址。`one_backend=true` 的網站會用測試站上的版本自己公開，不用 `deploy_release`；其他網站等她選好網址，再由你用 `deploy_release` 發布。之後改版都用 `deploy_release`，用剛才放上測試站的同一個 tag；`one_backend=true` 的網站，她也可以自己在 Console 總覽按「上線新版」。發布在背景進行，用 `get_site` 看 `production_site.latest_release`，直到 `succeeded`。
 6. 回報：正式網址、這次的版本號，以及上一個正式版 tag（發布結果的 `rollback_tag`），出問題時可以退回。
 
 MCP 只會發布上過測試站的版本（或以前上線過的版本，用來退回）；沒上過會回 `NOT_ON_TEST_SITE`。
 
-第一次上線前，正式站沒有內容會回 `PRODUCTION_BLANK`：訪客只會看到空的樣板。這時頁面已經在正式環境登錄好，照測試站的內容補上（見 ovata-site-content，`environment: "production"`）：頁面的文字和圖片寫入後要發布，有商品、菜單、文章或預約項目也一起放，再用同一個 tag 發布一次。
+在 Console 按「不要這版」，預覽會換回正式站的版本。看到 `test_site.tag` 變回正式版、你放的新版不見了，先問她哪裡不滿意，那些改動要改掉或拿掉再繼續，不要原樣放回去。
+
+第一次上線前，網站還是空的或只有樣板原本的內容，會回 `PRODUCTION_BLANK`。把她的內容放上 `production`（見 ovata-site-content）：頁面的文字和圖片寫入後要發布，有商品、菜單、文章或預約項目也一起放，再上線一次。有獨立測試後台的網站，照測試站的內容補上。
 
 正式發布需要連線有「部署到正式環境」的權限，現在的連線都有。舊連線被拒絕（`insufficient_scope`）時，請她在開發工具重新連線，同意頁按「允許連線」就好。
 
-## 測試站和正式站是兩份資料
+## 內容放在哪裡
+
+先看 `get_started` 或 `get_site` 的 `one_backend`。
+
+`true`（現在新建的自行開發網站）：網站只有一個後台，內容只放一份。
+
+- `environment` 一律用 `production`。商品、文章、頁面的文字和圖片放好，預覽馬上看得到，上線後就是正式內容，不用再放一次。不要放測試用的假資料。
+- 測試站就是預覽，讀同一份內容。在預覽付款是測試，不會扣錢，訂單和預約會標「測試」。
+- 上線後在預覽加入會員、留言或投稿，留下的是真的資料，不要拿假資料去試。
+- 跟她說話時用「預覽」和「上線」，不要提測試環境、正式環境。
+- 上線後改內容，存好或發布後顧客就看得到；大改先問過她。
+- 她在 Console 的開發者選項打開「獨立測試後台」後，`one_backend` 會變成 `false`，照下面做。只有要改結帳或會員流程的工程師需要它，不要主動建議。
+
+`false`：測試站和正式站是兩份資料。
 
 - 商品、文章、訂單、會員、媒體在兩邊各一份，不會互相同步。在測試站建的商品，正式站看不到。
 - 發布時會帶到正式站的只有自訂欄位的定義和投稿區設定（`latest_release.settings_sync` 列出帶了什麼）。這些在測試站改好，再發布。
 - 舊樣板網站（`frontend_mode=template`）例外一次：上線前商品、菜單、文章、頁面內容和媒體都在測試站（`staging`）準備，第一次上線時平台把它們帶到正式站，訂單和會員不帶。上線後就在 `production` 管理。
 - 要改正式站的內容，就指定 `environment: "production"`；想先試試看，用 `staging`。
-- 測試站是開發用的，放測試資料就好，不用跟正式站一樣。新網站的真實商品和內容放 `production`，上線前沒有對外網址，別人看不到。
+- 測試站是開發用的，放測試資料就好，不用跟正式站一樣。真實商品和內容放 `production`，上線前沒有對外網址，別人看不到。
 - 要把正式站每個頁面的文字和圖片（含全站共用）與條款帶到測試站，用 `manage_staging` 的 `update_content`（Console 環境與版本的測試環境也有「從正式站更新」）。它在背景跑，只寫測試站：頁面以正式站為準，商品、文章、庫存、優惠、訂單、會員和結帳設定不動。進度看 `manage_staging` `status` 的 `content_update`。改程式不需要先做這一步。
 - 後端功能版本（`get_merchant_backend`）也一樣：先升級測試環境，在測試站確認後再升級正式環境。
 

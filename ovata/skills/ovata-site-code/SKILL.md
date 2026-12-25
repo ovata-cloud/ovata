@@ -82,7 +82,7 @@ description: 幫沒有設計想法的使用者整理建站目標、頁面與風�
 - 也照 [網頁速度](references/page-speed.md) 用手機尺寸量過：媒體庫圖片都用 `?w=` 的壓縮尺寸與 `srcset`，每頁只帶自己要用的資料，沒有超過 500 KB 的圖片。
 - `prepare_version(project_id, commit_sha, request_id)`：雲端建置並保存成果，不會改測試站。
 - 每 10 秒用 `get_project(project_id, build_id)` 查一次；`queued`、`building`、`deploying` 都還沒好，只有 `succeeded` 算完成。
-- `prepare_candidate(project_id, build_id)`：建立候選版 tag，例如 `v1.2.0-rc.1`。
+- `prepare_candidate(project_id, build_id, summary)`：建立候選版 tag，例如 `v1.2.0-rc.1`。`summary` 用白話寫這版改了什麼，一行一件事，網站擁有者會在 Console 看到。
 - `deploy_test_tag(project_id, tag)`：把這個 tag 放上測試站，回傳測試站網址。
 - `build_preview(project_id, commit_sha, request_id)`：開發途中想快速看效果時，直接建置並更新測試站（不建立 tag）。
 - `request_id`：每個新版本用新的；同一個請求重試時用同一個。
@@ -90,9 +90,10 @@ description: 幫沒有設計想法的使用者整理建站目標、頁面與風�
 
 ## 發布正式站
 
+- `one_backend=true` 的網站第一次上線由擁有者在 Console 的網站總覽按「上線」，會用預覽上的版本自己公開，不用 `deploy_release`。
 - 網站擁有者看過測試站、明確同意後：`deploy_release(project_id, tag, request_id)`。候選版會先標成正式版（`v1.2.0-rc.1` → `v1.2.0`）。
 - MCP 只發布上過測試站的版本，或以前上線過的版本（退回用）；沒上過會回 `NOT_ON_TEST_SITE`，先 `deploy_test_tag`。
-- 第一次上線前，正式站還是空白會回 `PRODUCTION_BLANK`：先照測試站把內容放上 `production`（見 ovata-workflow），再發布一次。
+- 第一次上線前，網站還是空的或只有樣板原本的內容會回 `PRODUCTION_BLANK`：先把內容放上 `production`（見 ovata-workflow），再上線一次。
 - 發布在背景進行，用 `get_site(site_id)` 看 `production_site.latest_release`。結果裡的 `rollback_tag` 是發布前的正式版。
 
 ## 建置格式與限制
