@@ -11,7 +11,7 @@ description: 不改程式就能改的 Ovata 網站內容：商品、分類、優
 
 1. `get_backend_api_docs(site_id, environment, resource?)`：先讀格式、流程與範例。`resource` 可以是 `products`、`categories`、`content`、`pages`、`site`、`media`、`customFields`、`promotions`、`restaurant`、`submissions`、`customers`、`orders`、`orderMessages`、`customerImports`。
 2. 讀取用 `site_backend_read(site_id, environment, path)`；修改用 `site_backend_write(site_id, environment, path, method, input?)`，`method` 是 `POST`、`PUT`、`PATCH`，沒有 DELETE。兩支都指定同一個網站與環境；文件裡寫 `site_backend` 的地方就是指這兩支。
-3. 每次都要指定 `environment`。先看 `get_started` 的 `one_backend`：`true` 的網站只有一個後台，一律用 `production`，預覽讀的就是這份。`false` 的網站，`production` 是正式站，`staging` 是測試站，兩邊的資料各一份，不會同步；要把正式站的新圖文帶到測試站，用 `manage_staging` 的 `update_content`，它只寫測試站。舊樣板網站（`frontend_mode=template`）還沒上線時在 `staging` 準備，第一次上線會帶到正式站（訂單、會員不帶）。
+3. 每次都要指定 `environment`。先看 `get_started` 的 `one_backend`：`true` 的網站只有一個後台，一律用 `production`，預覽讀的就是這份。`false` 的網站，`production` 是網站，`staging` 是預覽自己的後台，兩邊的資料各一份，不會同步；要把網站的新圖文帶到預覽，用 `manage_staging` 的 `update_content`，它只寫預覽。舊樣板網站（`frontend_mode=template`）還沒上線時在 `staging` 準備，第一次上線會帶到 `production`（訂單、會員不帶）。
 4. 先 `GET` 讀現在的資料、ID 與 `revision`，再寫入；保留原本的資料，只改要改的欄位。
 
 只有工作區管理員能用 `site_backend_read` 與 `site_backend_write`。文章和留言另有專用工具（`list_posts`、`create_post`、`publish_post`、`list_comments`、`approve_comment`…），寫入要 `request_id`，更新與發布要目前的 `revision`。
@@ -35,7 +35,7 @@ description: 不改程式就能改的 Ovata 網站內容：商品、分類、優
 - 先 GET `/api/admin/media/capabilities`。`resumable=false` 時需先明確升級這個網站的 `media.library` 後端功能，不能用投稿系統繞過。
 - MCP 用同一個 `site_backend_write` 的 `media`：帶 `content_type`、`filename`、UUID `operation_id`、`bytes`、完整小寫 `sha256`、`offset`、`data_base64`。每段 5 MiB 原始 bytes（最後可較短），依 `next_offset` 續傳；`complete=true` 才拿到可引用的 `key` 與 `src`。結果不明時沿用相同 metadata，空 `data_base64` 查進度，不換操作識別碼盲目重傳。上傳到期後才換新識別碼。
 - 圖片最大 8 MiB、MP4/WebM/MOV 影片 512 MiB、MP3/M4A/WAV/OGG 音檔 128 MiB、PDF 32 MiB、WOFF/WOFF2 字型 8 MiB，網站媒體庫總額 5 GiB。格式由實際內容驗證，不收 HTML、SVG 或程式。不要在對話印出 base64。
-- `data.src` 可直接放在網站的 `<video>`、`<audio>`、圖片、字型或下載連結；它屬於指定環境，有獨立測試後台的網站，測試與正式需各自上傳。素材上傳不用重新部署；改網站引用仍循測試站預覽流程。
+- `data.src` 可直接放在網站的 `<video>`、`<audio>`、圖片、字型或下載連結；它屬於上傳時指定的 `environment`，`one_backend=false` 的舊網站，`production` 與 `staging` 要各自上傳。素材上傳不用重新部署；改網站引用仍要先放上預覽。
 - 網站程式引用以 PUT `/api/admin/media/references` 的 `{ownerId,label,keys}` 登錄，一次替換該元件的全部引用。使用中的素材受刪除保護，後台會顯示元件名稱；元件移除素材時同步更新引用。
 - 管理端瀏覽器用 `@merchant-kit/sdk/media` 的 `createMediaClient` 與 `uploadMediaFile`，不要把管理權限放到公開前台。
 
@@ -62,12 +62,12 @@ description: 不改程式就能改的 Ovata 網站內容：商品、分類、優
 ## 自訂欄位與投稿區
 
 - 自訂欄位（`/api/business/custom-fields`）的 API 名稱和類型建立後不能改，也沒有刪除，只能封存。
-- 自訂欄位的定義和投稿區設定，`one_backend=true` 的網站直接在 `production` 改，存好就生效；其他網站在測試站改好，正式發布時會帶到正式站；只在正式站改的會保留。
+- 自訂欄位的定義和投稿區設定，`one_backend=true` 的網站直接在 `production` 改，存好就生效；其他網站在 `staging` 改好，發布時會帶到網站；只在 `production` 改的會保留。
 - 投稿圖片只能讀縮圖；永久刪除投稿只能在 Console。
 
 ## MCP 做不到的（請她在 Console 操作）
 
-- 金流與物流的金鑰（Console「結帳設定」）。金鑰之外的設定可以用 `site_backend_write`：開關已存好的付款方式、測試環境的綠界公開測試帳號、配送方式與運費、開放結帳，格式見 `get_backend_api_docs` 的 `checkout`。
+- 金流與物流的金鑰（Console「結帳設定」）。金鑰之外的設定可以用 `site_backend_write`：開關已存好的付款方式、`staging` 的綠界公開測試帳號、配送方式與運費、開放結帳，格式見 `get_backend_api_docs` 的 `checkout`。
 - 訂單出貨、退款、確認收款。
 - 刪除資料、永久刪除投稿。
 

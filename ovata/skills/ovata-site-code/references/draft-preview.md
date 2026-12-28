@@ -1,6 +1,6 @@
 # Console 草稿預覽
 
-Console「頁面內容」用 iframe 打開網站，網址帶一小時有效的 `lx-preview` token，讓商家先看草稿再發布。這是讀後台內容草稿，和建置程式的 `build_preview` 是兩回事；只有正式站的網站不必為了預覽另外準備測試站。
+Console「頁面內容」用 iframe 打開網站，網址帶一小時有效的 `lx-preview` token，讓商家先看草稿再發布。這是讀後台內容草稿，和建置程式的 `build_preview` 是兩回事；撤掉預覽的網站也能看草稿，不必為了這個把預覽開回來。
 
 ## 取得與讀取草稿
 
