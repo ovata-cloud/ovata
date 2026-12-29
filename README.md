@@ -1,8 +1,8 @@
 # Ovata AI 工具
 
-Ovata is a website and online-shop platform in Taiwan. This repository is its plugin marketplace for Codex and Claude: it installs the Ovata MCP connection and four skills, so your AI tool can manage your Ovata site's content and code, show changes on a preview and publish them after you approve. See [`ovata/README.md`](ovata/README.md); MIT licensed (see [LICENSE](LICENSE)). The instructions below are in Traditional Chinese.
+Ovata is a website and online-shop platform in Taiwan. This repository is its plugin marketplace for Codex and Claude: it installs the Ovata MCP connection and four skills, so your AI tool can manage your Ovata site's content and code, show changes on a preview, and you put them live yourself. See [`ovata/README.md`](ovata/README.md); MIT licensed (see [LICENSE](LICENSE)). The instructions below are in Traditional Chinese.
 
-讓 AI 開發工具（Codex、Claude）幫你修改 Ovata 網站：管理商品、文章與頁面內容，修改網站程式，先放上預覽給你看，你確認後再上線。
+讓 AI 開發工具（Codex、Claude）幫你修改 Ovata 網站：管理商品、文章與頁面內容，修改網站程式，先放上預覽給你看，你看過再自己按上線。
 
 ## 需要什麼
 
@@ -49,7 +49,7 @@ plugin 和單獨的 MCP 連線擇一即可，兩個都設定會出現重複的�
 
 1. 對 AI 說「列出我的 Ovata 網站」。
 2. 瀏覽器會打開 Ovata 的同意頁，確認是自己的帳號，按「允許連線」。
-3. 告訴 AI 你想改什麼。改網站程式時，AI 會先放上預覽給你看，你說可以再上線。
+3. 告訴 AI 你想改什麼。改網站程式時，AI 會先放上預覽給你看。看過沒問題，你到 Console 的網站總覽按「上線」。
 
 連線不會因為登出 Ovata 而中斷，閒置 90 天才需要重新連線。在 Ovata Console「個人設定 › 開發者」可以查看或撤銷連線。
 

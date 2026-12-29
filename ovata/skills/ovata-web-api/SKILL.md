@@ -62,5 +62,5 @@ description: 將網站前端透過 SDK 接上 Ovata 維護的商品、訂單、�
 - 想用新版才有的功能：
   1. `get_web_api_sdk(site_id, environment)` 取得最新 SDK。模板網站拿 `vendor/sdk.js`、`vendor/proxy.js`；用 npm 套件的網站加 `format: "package"`，拿 `@merchant-kit/sdk` 的 tgz 與 `sdk.lock.json`。
   2. 檔案原樣寫進 repo（tgz 用 base64 解回位元組），照 `get_web_api_docs` 的 `upgrade.changes` 調整程式。
-  3. 放上預覽，走一次會用到的流程（商品、購物袋、結帳、配送），確認後再發布。
+  3. 放上預覽，走一次會用到的流程（商品、購物袋、結帳、配送），再請她看過、自己按「上線」。
 - 後端功能版本（資料庫）不會自己升級。`get_merchant_backend` 看目前版本；`one_backend=true` 的網站直接升級 `production`。其他網站先對 `staging` 用 `upgrade_merchant_backend`，在預覽確認後再升級 `production`（沒先升級 `staging`，MCP 會擋下）。

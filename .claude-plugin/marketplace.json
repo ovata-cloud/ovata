@@ -9,7 +9,7 @@
       "name": "ovata",
       "source": "./ovata",
       "description": "Ovata 網站擁有者的 AI 工具：照「預覽 → 確認 → 上線」修改網站，並正確使用網站後端的 SDK。",
-      "version": "1.0.23",
+      "version": "1.0.24",
       "category": "productivity"
     }
   ]

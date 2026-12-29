@@ -66,18 +66,20 @@ description: 幫使用者在 Codex 或 Claude Code 對話決定要做什麼網�
 
 新增頁面、重做首頁或改導覽時，先讀 ovata-site-code 的「規劃頁面與導覽」，按訪客任務分頁。完整選購、購買說明、品牌故事各有獨立頁面；首頁聚焦品牌選擇理由、熱賣／精選商品與清楚入口，不把所有內容堆在首頁。 撰寫品牌與購買內容前，按 ovata-site-code 的「品牌調查與缺資料處理」查官方資料；不足就整理索資信或明確待補欄位。
 
-整個流程就四件事：確認要改什麼（大改版先看 mockup，小修改跳過）→ 改程式並 commit → 雲端建置、放上預覽 → 她說可以才上線。不在她的電腦上安裝套件或執行網站。
+整個流程就四件事：確認要改什麼（大改版先看 mockup，小修改跳過）→ 改程式並 commit → 雲端建置、放上預覽 → 她看過，自己按上線。不在她的電腦上安裝套件或執行網站。
 
 1. 大改版先給她看 mockup 圖，確認方向再動手。改好程式存成一個版本：有 Git 就在那一個固定資料夾裡改，commit、push；沒有 Git 就用 `write_files`（見 ovata-site-code）。
-2. 在雲端建置並放上預覽：`prepare_version` → `prepare_candidate` → `deploy_test_tag`。`prepare_candidate` 的 `summary` 寫這版改了什麼：一行一件事，用她看得懂的話，不寫檔名和技術名詞；它會出現在 Console 的新版和版本紀錄。開發途中想先看效果，可以用 `build_preview` 直接更新預覽。
+2. 在雲端建置並放上預覽：`prepare_version` → `prepare_candidate` → `deploy_test_tag`。`prepare_candidate` 的 `summary` 必填，寫這版改了什麼：一行一件事，用她看得懂的話，不寫檔名和技術名詞；她在 Console 按「上線」前看的就是這幾行，之後也留在「所有版本」。開發途中想先看效果，可以用 `build_preview` 直接更新預覽。
 3. 請她看預覽：你先自己看過，再把 `get_site` 的 `test_site.url` 給她，說明這次改了什麼、要點哪裡看，請她在電腦和手機上都看一次。預覽用測試金流，不會真的扣款，有賣東西就請她試買一次。
-4. 等她明確說「可以上線」。沒有說就不要發布；她想再改，就回到第 1 步。
-5. 第一次上線請她在 Console 的網站總覽按「上線」選網址。`one_backend=true` 的網站會用預覽上的版本自己公開，不用 `deploy_release`；其他網站等她選好網址，再由你用 `deploy_release` 發布。之後改版都用 `deploy_release`，用剛才放上預覽的同一個 tag；`one_backend=true` 的網站，她也可以自己在 Console 總覽按「上線新版」。發布在背景進行，用 `get_site` 看 `production_site.latest_release`，直到 `succeeded`。
-6. 回報：正式網址、這次的版本號，以及上一個正式版 tag（發布結果的 `rollback_tag`），出問題時可以退回。
+4. 告訴她：新版在預覽了，看過沒問題就到 Console 的網站總覽按「上線」。你不代按，也不要說已經上線；她想再改，就回到第 1 步。
+5. 第一次上線也在那裡按，她會選網址。`one_backend=true` 的網站會用預覽上的版本自己公開；其他網站等她選好網址，再由你用 `deploy_release` 發布。只有 `get_project` 的 `ai_may_release` 是 true（她打開了「AI 可以直接上線」，或撤掉了預覽）時，改版才由你在她明確同意後 `deploy_release`，用剛才放上預覽的同一個 tag。發布在背景進行，用 `get_site` 看 `production_site.latest_release`，直到 `succeeded`。
+6. 上線後回報：正式網址、這次改了什麼，以及有問題時在「所有版本」可以換回上一版。
 
-MCP 只會發布上過預覽的版本（或以前上線過的版本，用來退回）；沒上過會回 `NOT_ON_TEST_SITE`。她撤掉預覽的網站沒有預覽可看：先問她要不要用 `manage_staging` 的 `enable` 開回來看，不用看而且明確同意，才直接發布。
+MCP 只會發布上過預覽的版本（或以前上線過的版本，用來退回）；沒上過會回 `NOT_ON_TEST_SITE`。她撤掉預覽的網站沒有預覽可看：先問她要不要用 `manage_staging` 的 `enable` 開回來看，不用看而且明確同意，才直接發布。不要為了直接上線自己去撤掉預覽。
 
 她在 Console 按「不要這版」，預覽會換回網站現在的版本。看到 `test_site.tag` 變回正式版、你放的新版不見了，先問她哪裡不滿意，那些改動要改掉或拿掉再繼續，不要原樣放回去。
+
+她換回舊版（在「所有版本」或預覽的黑色橫條）之後，你從那一版接著改：先更新工作分支，看 `get_project` 的 `code_notice`，告訴她你從哪一版改，退掉的修改這次不會跟著上線。做法見 ovata-site-code 的「換回舊版，從那一版接著改」。
 
 第一次上線前，網站還是空的或只有樣板原本的內容，會回 `PRODUCTION_BLANK`。把她的內容放上 `production`（見 ovata-site-content）：頁面的文字和圖片寫入後要發布，有商品、菜單、文章或預約項目也一起放，再上線一次。`one_backend=false` 的舊網站，照預覽（`staging`）的內容補上。
 
@@ -101,12 +103,12 @@ MCP 只會發布上過預覽的版本（或以前上線過的版本，用來退�
 - 舊樣板網站（`frontend_mode=template`）例外一次：上線前商品、菜單、文章、頁面內容和媒體都在 `staging` 準備，第一次上線時平台把它們帶到 `production`，訂單和會員不帶。上線後就在 `production` 管理。
 - 要改網站的內容，就指定 `environment: "production"`；想先試試看，用 `staging`。
 - `staging` 放測試資料就好，不用跟網站一樣。真實商品和內容放 `production`，上線前沒有對外網址，別人看不到。
-- 要把網站每個頁面的文字和圖片（含全站共用）與條款帶到預覽，用 `manage_staging` 的 `update_content`（Console「版本」的預覽也有「用網站的內容更新」）。它在背景跑，只寫預覽：頁面以網站為準，商品、文章、庫存、優惠、訂單、會員和結帳設定不動。進度看 `manage_staging` `status` 的 `content_update`。改程式不需要先做這一步。
+- 要把網站每個頁面的文字和圖片（含全站共用）與條款帶到預覽，用 `manage_staging` 的 `update_content`（Console「所有版本」的預覽也有「用網站的內容更新」）。它在背景跑，只寫預覽：頁面以網站為準，商品、文章、庫存、優惠、訂單、會員和結帳設定不動。進度看 `manage_staging` `status` 的 `content_update`。改程式不需要先做這一步。
 - 後端功能版本（`get_merchant_backend`）也一樣：先升級 `staging`，在預覽確認後再升級 `production`。
 
 ## 出問題時
 
-- 網站壞了：`deploy_release` 上一個正式版 tag（`rollback_tag`，或 `get_project` 的 `recent_releases`），不用重新建置。
+- 網站壞了：跟她確認後 `deploy_release` 上一個正式版 tag（`rollback_tag`，或 `get_project` 的 `recent_releases`），或請她在「所有版本」按「換回這版」，不用重新建置。工作分支會跟著回到那一版。
 - 建置失敗：看 `get_project(project_id, build_id)` 的 `error`，修好程式後用新的 `request_id` 再建一次。
 - 結果不明（逾時、`outcome_unknown`）：先讀回目前狀態再決定，不要直接重送。
 - 工具錯誤 `NOT_IN_CONNECTION` 是舊連線只選了部分網站：請她重新連線，新的連線包含所有網站。`SITE_FEATURE_UNAVAILABLE`、`ROLE_FORBIDDEN`、`AUTHZ_PENDING` 跟連線無關，重新連線也沒用；照錯誤訊息說明給她聽。

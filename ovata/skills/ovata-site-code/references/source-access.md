@@ -31,7 +31,7 @@
 
 - 日常修改提交到 `get_project` 的工作分支。需要人工審核時，從獨立功能分支提出 PR 回工作分支；由使用者指定維護者審查，或將 PR 附在需求請 Ovata 協助。不要宣稱平台已替 repo 設好強制 PR 審核或分支保護。
 - push／合併 PR 不會觸發平台部署。AI 呼叫 `prepare_version`，只在該 `build_id` 成功後 `prepare_candidate`、`deploy_test_tag`，提供預覽網址驗收；或開發途中用 `build_preview`。
-- 使用者看過預覽、同意後才上線。第一次由店家在 Console 的網站總覽按「上線」選網址：`one_backend=true` 的網站會自己公開，其他網站等選好網址再 `deploy_release`。之後改版由有發布上線授權的 Codex／維護者 `deploy_release`；用 `get_site` 查到該次 release succeeded，並打開網站檢查。
+- 使用者看過預覽後，自己在 Console 的網站總覽按「上線」，AI 不代按。第一次會選網址：`one_backend=true` 的網站會自己公開，其他網站等選好網址再 `deploy_release`。`get_project` 的 `ai_may_release` 是 true 時，之後改版才由有發布上線授權的 Codex／維護者在使用者同意後 `deploy_release`。上線後用 `get_site` 查到該次 release succeeded，並打開網站檢查。
 - 確認上線後，把 main 快轉至相同提交作為版本紀錄。這一步不等於部署。保留前一版 tag 供回退。
 
 不同 Codex 介面的瀏覽器／原生授權提示能力可能不同；能在同一段對話引導與續做，不代表可以略過使用者 OAuth 同意，或保證所有畫面都內嵌在對話中。
